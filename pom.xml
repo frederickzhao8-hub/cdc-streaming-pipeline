@@ -1,0 +1,29 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>cdc-streaming-pipeline</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>cdc-streaming-pipeline</name>
+    <description>Real-time MySQL CDC pipeline backed by Kafka and PostgreSQL</description>
+
+    <modules>
+        <module>producer-service</module>
+        <module>consumer-service</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <mysql.binlog.connector.version>0.28.0</mysql.binlog.connector.version>
+    </properties>
+</project>

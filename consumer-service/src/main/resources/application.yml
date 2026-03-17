@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: consumer-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:warehouse}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      client-id: ${KAFKA_CONSUMER_CLIENT_ID:cdc-postgres-consumer}
+      group-id: ${KAFKA_CONSUMER_GROUP:postgres-replicator}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        metadata.max.age.ms: 10000
+        spring.json.trusted.packages: com.example.cdc.consumer.model
+        spring.json.value.default.type: com.example.cdc.consumer.model.CdcEvent
+        spring.json.use.type.headers: false
+    listener:
+      ack-mode: record
+      concurrency: 1
+      missing-topics-fatal: false
+
+app:
+  replication:
+    topic-pattern: ${CDC_TOPIC_PATTERN:[^.]+[.][^.]+}
+
+logging:
+  level:
+    com.example.cdc.consumer: INFO

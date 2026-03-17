@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: producer-service
+  datasource:
+    # Metadata lookups use JDBC while row changes come from the binlog stream.
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:inventory}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQL_METADATA_USERNAME:${MYSQL_USERNAME:cdc_user}}
+    password: ${MYSQL_METADATA_PASSWORD:${MYSQL_PASSWORD:cdc_password}}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      client-id: ${KAFKA_PRODUCER_CLIENT_ID:cdc-producer}
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        enable.idempotence: true
+        spring.json.add.type.headers: false
+
+app:
+  cdc:
+    enabled: ${CDC_ENABLED:true}
+    host: ${MYSQL_HOST:localhost}
+    port: ${MYSQL_PORT:3306}
+    username: ${MYSQL_USERNAME:cdc_user}
+    password: ${MYSQL_PASSWORD:cdc_password}
+    database: ${MYSQL_DATABASE:inventory}
+    server-id: ${MYSQL_SERVER_ID:5401}
+    # Optional resume point for replaying from a known binlog offset.
+    snapshot-binlog-filename: ${MYSQL_BINLOG_FILENAME:}
+    snapshot-binlog-position: ${MYSQL_BINLOG_POSITION:4}
+    reconnect-interval-millis: ${MYSQL_RECONNECT_INTERVAL_MILLIS:5000}
+
+logging:
+  level:
+    com.example.cdc.producer: INFO
